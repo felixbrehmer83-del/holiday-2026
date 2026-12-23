@@ -1915,12 +1915,24 @@
         el.skyEntities.innerHTML = '';
       }
 
+      function trackEvent(name, title) {
+        try {
+          if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+            window.goatcounter.count({ path: name, title: title, event: true });
+          }
+        } catch (_) {}
+      }
+
       function startGame() {
         stopAllTimers();
         ensureAudio();
         isPlaying = true;
         didPlayThisSession = true;
         attemptCount += 1;
+        trackEvent(
+          attemptCount === 1 ? 'game-start' : 'game-replay',
+          attemptCount === 1 ? 'Game Started' : 'Game Replayed'
+        );
         caughtCount = 0;
         missedCount = 0;
         currentPhase = 1;
@@ -1949,6 +1961,7 @@
         stopAllTimers();
 
         if (!skippedEarly) {
+          trackEvent('game-complete', 'Game Completed (22s)');
           // Guarantee the missed count reflects the real overwhelming swarm
           if (missedCount < 18) missedCount = 24 + Math.floor(Math.random() * 14);
           el.scoreSummary.hidden = false;
@@ -1960,6 +1973,7 @@
           el.live.textContent = COPY.announceEnd(caughtCount, missedCount);
           soundHolidayResolve();
         } else {
+          trackEvent('game-finish-early', 'Game Finished Early');
           if (caughtCount > 0 || missedCount > 0) {
             el.scoreSummary.hidden = false;
             el.resCaught.textContent = String(caughtCount);
@@ -2007,6 +2021,7 @@
 
       el.startBtn.addEventListener('click', startGame);
       el.skipBtn.addEventListener('click', function () {
+        trackEvent('game-skip', 'Skipped Straight to Card');
         didPlayThisSession = false;
         el.scoreSummary.hidden = true;
         applyCopy();
@@ -2076,5 +2091,6 @@
       drawSnow();
     })();
   </script>
+  <script data-goatcounter="https://felix472.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

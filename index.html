@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>North Pole Security · Holiday Card 2026</title>
+  <meta name="description" content="A 22-second holiday security challenge with reindeer, elves, and a second-order outlook for 2027.">
+  <meta property="og:title" content="Merry Christmas · A 22-Second Holiday Challenge">
+  <meta property="og:description" content="Christmas is close and Santa needs your help! Catch as many critical vulnerabilities as you can before takeoff.">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --sky-top: #0b1922;
+      --sky-mid: #132a36;
+      --sky-low: #1d3c49;
+      --pine-deep: #15352e;
+      --pine-mid: #235849;
+      --pine-light: #317560;
+      --cranberry: #c63b38;
+      --cranberry-bright: #e04d49;
+      --cranberry-soft: #fdebe9;
+      --gold: #e4b452;
+      --gold-soft: #f7e4b5;
+      --snow: #f2f6f8;
+      --snow-shadow: #d5e2e8;
+      --paper: #faf6ed;
+      --paper-border: #e5dcc9;
+      --ink: #182730;
+      --ink-muted: #4b5e68;
+      --surface-dark: rgba(11, 25, 34, 0.72);
+      --border-light: rgba(242, 246, 248, 0.16);
+      --focus: #f4cc6c;
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-low) 100%);
+      color: var(--snow);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    /* Snowfall canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 18px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      font-weight: 600;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-toggle {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--snow);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .icon-toggle:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.is-active {
+      display: block;
+    }
+
+    .screen.is-entering {
+      animation: fadeUp 240ms ease-out both;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0.2;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Warm paper card styling for Intro & Reveal */
+    .card-paper {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--paper-border);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(4, 12, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      overflow: hidden;
+    }
+
+    .card-scene-banner {
+      position: relative;
+      background: linear-gradient(180deg, #0e222e 0%, #1b3b4a 100%);
+      padding: 0;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .card-scene-banner svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-bottom: -2px;
+    }
+
+    .card-body {
+      padding: 28px 30px 30px;
+    }
+
+    .recipient-tag {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--pine-mid);
+      margin: 0 0 8px;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 4.2vw, 34px);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+
+    .card-title:focus {
+      outline: none;
+    }
+
+    .card-lead {
+      font-size: 16px;
+      color: var(--ink-muted);
+      margin: 0 0 20px;
+      max-width: 60ch;
+    }
+
+    .rules-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0 0 24px;
+    }
+
+    .rule-item {
+      background: #ffffff;
+      border: 1px solid var(--paper-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .rule-dot {
+      flex-shrink: 0;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-top: 5px;
+    }
+
+    .rule-dot--crit {
+      background: var(--cranberry);
+      box-shadow: 0 0 0 3px rgba(198, 59, 56, 0.16);
+    }
+
+    .rule-dot--noise {
+      background: var(--gold);
+      box-shadow: 0 0 0 3px rgba(228, 180, 82, 0.22);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 0;
+      background: var(--cranberry);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(198, 59, 56, 0.28);
+      transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .btn-primary:hover {
+      background: #b1312e;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(198, 59, 56, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--paper-border);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .btn-secondary:hover {
+      background: #f2ece0;
+      border-color: #d6c9b2;
+    }
+
+    .btn-ghost-link {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 4px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .btn-ghost-link:hover {
+      color: var(--ink);
+    }
+
+    /* ================= GAME STAGE ================= */
+    .game-shell {
+      background: rgba(13, 29, 38, 0.82);
+      border: 1px solid var(--border-light);
+      border-radius: 22px;
+      box-shadow: 0 24px 64px rgba(3, 10, 16, 0.55);
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .hud-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px 16px;
+      background: rgba(8, 19, 26, 0.78);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .hud-stat {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(242, 246, 248, 0.72);
+      font-weight: 600;
+    }
+
+    .hud-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--snow);
+    }
+
+    .hud-value--caught {
+      color: #7ee0b4;
+    }
+
+    .hud-value--missed {
+      color: #ff8c87;
+      display: inline-block;
+      transform-origin: left center;
+      transition: transform 150ms ease;
+    }
+
+    .hud-value--missed.bump {
+      transform: scale(1.14);
+    }
+
+    /* Phase notification strip */
+    .phase-bar {
+      padding: 10px 16px;
+      background: rgba(35, 88, 73, 0.35);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--gold-soft);
+      transition: background-color 350ms ease, color 350ms ease;
+    }
+
+    .phase-bar.phase-2 {
+      background: rgba(228, 180, 82, 0.22);
+      color: #ffeaad;
+    }
+
+    .phase-bar.phase-3 {
+      background: rgba(198, 59, 56, 0.34);
+      color: #ffe3e2;
+    }
+
+    .phase-meter {
+      width: 96px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .phase-meter-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--gold);
+      transform-origin: left center;
+      transition: transform 100ms linear, background-color 300ms ease;
+    }
+
+    .phase-bar.phase-3 .phase-meter-fill {
+      background: var(--cranberry-bright);
+    }
+
+    /* Sky lane with flying reindeer & background AI wave */
+    .sky-lane {
+      position: relative;
+      height: 108px;
+      background: linear-gradient(180deg, #0d1f2a 0%, #173443 72%, #204453 100%);
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sky-scenery {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .sky-entities {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+
+    .flying-reindeer {
+      position: absolute;
+      top: 16px;
+      left: 0;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 4px;
+      min-height: 48px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      will-change: transform;
+      transition: opacity 150ms ease;
+    }
+
+    .flying-reindeer:hover {
+      filter: brightness(1.08);
+    }
+
+    .sky-swarm-star {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff6e69;
+      box-shadow: 0 0 8px rgba(255, 110, 105, 0.85);
+      pointer-events: none;
+      z-index: 1;
+      animation: streakAcross 2.2s linear forwards;
+    }
+
+    @keyframes streakAcross {
+      from {
+        transform: translateX(-20px) translateY(0);
+        opacity: 0.9;
+      }
+      to {
+        transform: translateX(820px) translateY(-14px);
+        opacity: 0;
+      }
+    }
+
+    /* 6-slot Snow Workshop Grid */
+    .workshop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 18px 16px 20px;
+      background: linear-gradient(180deg, #1b3a47 0%, #152e3a 100%);
+    }
+
+    .slot-btn {
+      position: relative;
+      appearance: none;
+      border: 1px solid rgba(242, 246, 248, 0.14);
+      background: radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.08), rgba(8, 20, 27, 0.45));
+      border-radius: 16px;
+      height: 158px;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: center;
+      color: var(--snow);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 150ms ease, transform 120ms ease, background-color 150ms ease;
+    }
+
+    .slot-btn:hover {
+      border-color: rgba(244, 204, 108, 0.45);
+    }
+
+    .slot-btn:active {
+      transform: scale(0.985);
+    }
+
+    .slot-btn.has-critical {
+      border-color: rgba(224, 77, 73, 0.7);
+      background: radial-gradient(circle at 50% 35%, rgba(224, 77, 73, 0.2), rgba(10, 22, 30, 0.55));
+    }
+
+    .slot-key {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(242, 246, 248, 0.55);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 1px 6px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Character container popping from behind snowbank */
+    .slot-entity {
+      position: absolute;
+      inset: 0 0 26px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transform: translateY(115%);
+      opacity: 0;
+      transition: transform 190ms cubic-bezier(0.22, 1.28, 0.36, 1), opacity 140ms ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .slot-btn.is-up .slot-entity {
+      transform: translateY(2px);
+      opacity: 1;
+    }
+
+    .entity-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      max-width: 92%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+    }
+
+    .entity-badge--crit {
+      background: var(--cranberry);
+      color: #ffffff;
+      border: 1px solid #ff9793;
+    }
+
+    .entity-badge--noise {
+      background: #e7decb;
+      color: #293840;
+      border: 1px solid #ffffff;
+    }
+
+    .entity-svg {
+      width: 92px;
+      height: 88px;
+      display: block;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Foreground snowdrift cover */
+    .slot-snowbank {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .slot-spot-name {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #36505d;
+      z-index: 4;
+      pointer-events: none;
+      letter-spacing: 0.01em;
+    }
+
+    /* Floating hit/miss feedback */
+    .float-pop {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 6;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: popDrift 680ms ease-out forwards;
+    }
+
+    .float-pop--good {
+      background: #1d6f54;
+      color: #e9fff6;
+      border: 1px solid #86e5be;
+    }
+
+    .float-pop--noise {
+      background: #445660;
+      color: #f3f6f7;
+    }
+
+    .float-pop--miss {
+      background: rgba(198, 59, 56, 0.92);
+      color: #fff2f2;
+    }
+
+    @keyframes popDrift {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -35%) scale(0.92);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -135%) scale(1.04);
+      }
+    }
+
+    .game-footer {
+      padding: 10px 16px 14px;
+      background: rgba(8, 19, 26, 0.72);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: rgba(242, 246, 248, 0.72);
+    }
+
+    .btn-mini-quit {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: transparent;
+      color: var(--snow);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-mini-quit:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* ================= REVEAL CHRISTMAS CARD ================= */
+    .score-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0 0 22px;
+      padding: 14px;
+      background: #ffffff;
+      border: 1px solid var(--paper-border);
+      border-radius: 14px;
+    }
+
+    .score-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .score-cell-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .score-cell-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .score-cell-num--caught {
+      color: var(--pine-mid);
+    }
+
+    .score-cell-num--missed {
+      color: var(--cranberry);
+    }
+
+    .attempt-wink {
+      grid-column: 1 / -1;
+      padding-top: 10px;
+      margin-top: 4px;
+      border-top: 1px dashed var(--paper-border);
+      font-size: 13.5px;
+      color: var(--pine-mid);
+      font-weight: 600;
+    }
+
+    .letter-prose {
+      font-size: 15.5px;
+      line-height: 1.68;
+      color: #26363f;
+    }
+
+    .letter-prose p {
+      margin: 0 0 14px;
+    }
+
+    .letter-prose strong {
+      color: var(--ink);
+    }
+
+    .signature-block {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--paper-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .signature-name {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .signature-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .page-foot {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 12px;
+      color: rgba(242, 246, 248, 0.56);
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 600px) {
+      .page-shell {
+        padding: 12px 12px 24px;
+      }
+
+      .card-body {
+        padding: 20px 18px 22px;
+      }
+
+      .rules-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .workshop-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .slot-btn {
+        height: 140px;
+      }
+
+      .slot-key {
+        display: none;
+      }
+
+      .entity-svg {
+        width: 78px;
+        height: 76px;
+      }
+
+      .hud-value {
+        font-size: 19px;
+      }
+
+      .sky-lane {
+        height: 92px;
+      }
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .screen,
+      .float-pop,
+      .sky-swarm-star {
+        animation: none !important;
+      }
+      .slot-entity {
+        transition: opacity 80ms ease !important;
+      }
+    }
+
+    body.reduced-motion .screen,
+    body.reduced-motion .float-pop,
+    body.reduced-motion .sky-swarm-star {
+      animation: none !important;
+    }
+
+    body.reduced-motion .slot-entity {
+      transition: opacity 80ms ease !important;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2L14.3 8.2L21 9.1L16 13.5L17.4 20L12 16.7L6.6 20L8 13.5L3 9.1L9.7 8.2L12 2Z" fill="#e4b452"/>
+        </svg>
+        <span id="brand-label">Holiday Edition 2026</span>
+      </div>
+
+      <div class="controls-group">
+        <button type="button" class="icon-toggle" id="sound-toggle" aria-pressed="true">
+          <span aria-hidden="true" id="sound-icon">&#9834;</span>
+          <span id="sound-label">Sound on</span>
+        </button>
+        <button type="button" class="icon-toggle" id="motion-toggle" aria-pressed="false">
+          <span id="motion-label">Calm snow</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div id="live-status" class="sr-only" aria-live="polite" role="status"></div>
+
+      <!-- ============== SCREEN 1: INTRO / COVER ============== -->
+      <section id="screen-intro" class="screen is-active" aria-labelledby="intro-heading">
+        <div class="card-paper">
+          <div class="card-scene-banner">
+            <svg viewBox="0 0 760 184" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Twinkling stars & crescent moon -->
+              <circle cx="88" cy="36" r="2.2" fill="#f7e4b5" opacity="0.8"/>
+              <circle cx="192" cy="24" r="1.8" fill="#f7e4b5" opacity="0.65"/>
+              <circle cx="290" cy="34" r="1.5" fill="#f7e4b5" opacity="0.55"/>
+              <circle cx="515" cy="28" r="2.4" fill="#f7e4b5" opacity="0.85"/>
+              <circle cx="672" cy="42" r="2" fill="#f7e4b5" opacity="0.7"/>
+              <path d="M622 26C612 26 604 34 604 44C604 54 612 62 622 62C626 62 629 61 632 58.5C624 58.5 617 52 617 44C617 36 624 29.5 632 29.5C629 27 626 26 622 26Z" fill="#f5d487"/>
+              <!-- Distant alpine ridge -->
+              <path d="M0 156L92 108L188 156H0ZM572 156L664 106L760 156H572Z" fill="#132e38"/>
+              <!-- Spruce pine silhouettes -->
+              <polygon points="44,158 76,90 108,158" fill="#1a4338"/>
+              <polygon points="94,158 124,104 154,158" fill="#235849"/>
+              <polygon points="604,158 634,100 664,158" fill="#235849"/>
+              <polygon points="650,158 684,88 718,158" fill="#1a4338"/>
+              <!-- North Pole Workshop cabin -->
+              <rect x="296" y="92" width="168" height="68" rx="4" fill="#294452"/>
+              <polygon points="282,96 380,46 478,96" fill="#c63b38"/>
+              <polygon points="282,96 380,46 478,96 471,101 380,55 289,101" fill="#f2f6f8"/>
+              <rect x="424" y="52" width="18" height="30" fill="#823e32"/>
+              <circle cx="433" cy="41" r="6.5" fill="#dce7ec" opacity="0.35"/>
+              <circle cx="443" cy="29" r="8.5" fill="#dce7ec" opacity="0.22"/>
+              <!-- Glowing workshop windows & door -->
+              <rect x="314" y="108" width="28" height="25" rx="3" fill="#f5d487"/>
+              <rect x="366" y="106" width="28" height="44" rx="14" fill="#864d2b"/>
+              <rect x="418" y="108" width="28" height="25" rx="3" fill="#f5d487"/>
+              <line x1="328" y1="108" x2="328" y2="133" stroke="#294452" stroke-width="2"/>
+              <line x1="314" y1="120.5" x2="342" y2="120.5" stroke="#294452" stroke-width="2"/>
+              <line x1="432" y1="108" x2="432" y2="133" stroke="#294452" stroke-width="2"/>
+              <line x1="418" y1="120.5" x2="446" y2="120.5" stroke="#294452" stroke-width="2"/>
+              <!-- Peeking Reindeer left with festive red nose -->
+              <g transform="translate(182, 82)">
+                <path d="M22 18L12 3M22 18L26 7M50 18L60 3M50 18L46 7" stroke="#85532f" stroke-width="3.6" stroke-linecap="round"/>
+                <ellipse cx="17" cy="28" rx="8" ry="5" transform="rotate(-18 17 28)" fill="#b37442"/>
+                <ellipse cx="55" cy="28" rx="8" ry="5" transform="rotate(18 55 28)" fill="#b37442"/>
+                <ellipse cx="36" cy="42" rx="21" ry="22" fill="#b37442"/>
+                <ellipse cx="36" cy="50" rx="14" ry="10.5" fill="#e5c198"/>
+                <circle cx="28" cy="36" r="2.8" fill="#182730"/>
+                <circle cx="44" cy="36" r="2.8" fill="#182730"/>
+                <circle cx="36" cy="46" r="5.8" fill="#e04d49"/>
+                <circle cx="34" cy="44" r="1.8" fill="#ffbbb8"/>
+                <rect x="17" y="60" width="38" height="11" rx="5.5" fill="#235849"/>
+                <rect x="26" y="60" width="5" height="11" fill="#f5d487"/>
+              </g>
+              <!-- Peeking Elf right -->
+              <g transform="translate(506, 84)">
+                <polygon points="36,2 12,33 60,33" fill="#286453"/>
+                <circle cx="36" cy="4" r="5.2" fill="#faf6ed"/>
+                <rect x="11" y="28" width="50" height="9" rx="4.5" fill="#c63b38"/>
+                <polygon points="12,44 2,38 13,52" fill="#f5cea9"/>
+                <polygon points="60,44 70,38 59,52" fill="#f5cea9"/>
+                <circle cx="36" cy="49" r="19" fill="#f5cea9"/>
+                <circle cx="29" cy="46" r="2.6" fill="#182730"/>
+                <circle cx="43" cy="46" r="2.6" fill="#182730"/>
+                <path d="M30 56Q36 61 42 56" stroke="#182730" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                <rect x="17" y="64" width="38" height="15" rx="6" fill="#286453"/>
+              </g>
+              <!-- Full-bleed rolling snowdrifts blending seamlessly into warm card paper -->
+              <path d="M0 156C115 138 235 168 380 154C520 140 645 162 760 146V184H0V156Z" fill="#e7eff2" opacity="0.5"/>
+              <path d="M0 164C130 148 255 174 396 160C536 146 655 168 760 154V184H0V164Z" fill="#faf6ed"/>
+            </svg>
+          </div>
+
+          <div class="card-body">
+            <p id="intro-recipient" class="recipient-tag" hidden></p>
+            <h1 id="intro-heading" class="card-title">North Pole Security: Catch Every Critical</h1>
+            <p id="intro-lead" class="card-lead">
+              Christmas is close and Santa needs your help! While getting ready for takeoff, <strong>CRITICAL</strong> vulnerabilities keep slipping into production, and he needs a helping hand to make sure Christmas happens on time. Catch as many critical vulnerabilities as you can to save Christmas.
+            </p>
+
+            <div class="rules-strip">
+              <div class="rule-item">
+                <span class="rule-dot rule-dot--crit" aria-hidden="true"></span>
+                <span id="rule-crit"><strong>Tap or click CRITICAL tags</strong> (or press keys 1–6) to patch them before they vanish.</span>
+              </div>
+              <div class="rule-item">
+                <span class="rule-dot rule-dot--noise" aria-hidden="true"></span>
+                <span id="rule-noise"><strong>Skip harmless noise</strong> like Low/Info alerts—stay focused on critical risks.</span>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button type="button" class="btn-primary" id="start-btn">
+                <span id="start-btn-label">Start 22-Second Challenge</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+              <button type="button" class="btn-ghost-link" id="skip-btn">
+                Skip straight to the holiday note
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== SCREEN 2: ACTIVE GAME ============== -->
+      <section id="screen-game" class="screen" aria-labelledby="game-heading">
+        <h2 id="game-heading" class="sr-only">North Pole Security Mini-Game</h2>
+        <div class="game-shell">
+          <div class="hud-bar">
+            <div class="hud-stat">
+              <span class="hud-label" id="hud-time-label">Time left</span>
+              <span class="hud-value" id="hud-time">22.0s</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label" id="hud-caught-label">Criticals caught</span>
+              <span class="hud-value hud-value--caught" id="hud-caught">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label" id="hud-missed-label">Slipped into prod</span>
+              <span class="hud-value hud-value--missed" id="hud-missed">0</span>
+            </div>
+          </div>
+
+          <div class="phase-bar" id="phase-bar">
+            <span id="phase-text">Calm December · Catch every CRITICAL</span>
+            <div class="phase-meter" aria-hidden="true">
+              <div class="phase-meter-fill" id="phase-meter-fill"></div>
+            </div>
+          </div>
+
+          <!-- Sky lane for flying reindeer & late-game AI swarm -->
+          <div class="sky-lane" id="sky-lane">
+            <svg class="sky-scenery" viewBox="0 0 760 108" preserveAspectRatio="none" aria-hidden="true">
+              <circle cx="84" cy="24" r="1.6" fill="#f7e4b5" opacity="0.7"/>
+              <circle cx="220" cy="18" r="1.4" fill="#f7e4b5" opacity="0.6"/>
+              <circle cx="430" cy="22" r="2" fill="#f7e4b5" opacity="0.8"/>
+              <circle cx="620" cy="16" r="1.6" fill="#f7e4b5" opacity="0.7"/>
+              <circle cx="690" cy="34" r="16" fill="#f5d487" opacity="0.14"/>
+              <circle cx="690" cy="34" r="11" fill="#f5d487" opacity="0.88"/>
+              <path d="M0 108L48 64L96 108H0ZM72 108L116 74L160 108H72ZM590 108L636 66L682 108H590ZM662 108L708 72L760 108H662Z" fill="#132e38" opacity="0.85"/>
+            </svg>
+            <div class="sky-entities" id="sky-entities"></div>
+          </div>
+
+          <!-- 6 Hiding spots -->
+          <div class="workshop-grid" id="workshop-grid"></div>
+
+          <div class="game-footer">
+            <span id="game-hint">Tip: Click/tap or press keys 1–6 to patch popping reindeer &amp; elves.</span>
+            <button type="button" class="btn-mini-quit" id="finish-early-btn">Open card now</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== SCREEN 3: HOLIDAY CARD REVEAL ============== -->
+      <section id="screen-reveal" class="screen" aria-labelledby="reveal-heading">
+        <div class="card-paper">
+          <div class="card-scene-banner">
+            <svg viewBox="0 0 760 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="118" cy="30" r="2" fill="#f7e4b5" opacity="0.75"/>
+              <circle cx="246" cy="20" r="1.6" fill="#f7e4b5" opacity="0.6"/>
+              <circle cx="514" cy="22" r="1.8" fill="#f7e4b5" opacity="0.75"/>
+              <circle cx="642" cy="32" r="2.2" fill="#f7e4b5" opacity="0.8"/>
+              <!-- Centered serene golden star above quiet winter pines -->
+              <circle cx="380" cy="46" r="34" fill="#e4b452" opacity="0.14"/>
+              <path d="M380 20L385.6 36.8L403.2 38.2L389.6 49.6L393.8 66.8L380 57.4L366.2 66.8L370.4 49.6L356.8 38.2L374.4 36.8L380 20Z" fill="#f0c869"/>
+              <polygon points="184,114 214,62 244,114" fill="#1c473b"/>
+              <polygon points="224,114 250,76 276,114" fill="#255d4d"/>
+              <polygon points="484,114 510,76 536,114" fill="#255d4d"/>
+              <polygon points="516,114 546,62 576,114" fill="#1c473b"/>
+              <path d="M0 108C155 90 285 118 400 106C520 94 640 112 760 98V132H0V108Z" fill="#faf6ed"/>
+            </svg>
+          </div>
+
+          <div class="card-body">
+            <p id="reveal-recipient" class="recipient-tag" hidden></p>
+
+            <div id="score-summary" class="score-summary" hidden>
+              <div class="score-cell">
+                <span class="score-cell-label" id="res-caught-label">Criticals caught</span>
+                <span class="score-cell-num score-cell-num--caught" id="res-caught">0</span>
+              </div>
+              <div class="score-cell">
+                <span class="score-cell-label" id="res-missed-label">Still running wild</span>
+                <span class="score-cell-num score-cell-num--missed" id="res-missed">0</span>
+              </div>
+              <div class="attempt-wink" id="res-wink"></div>
+            </div>
+
+            <h2 id="reveal-heading" class="card-title">You were close—but even Santa is affected by AI.</h2>
+
+            <div class="letter-prose" id="reveal-prose"></div>
+
+            <div class="signature-block">
+              <div>
+                <p class="signature-name">Felix Brehmer</p>
+                <p class="signature-sub" id="signature-sub">Merry Christmas &amp; Happy 2027</p>
+              </div>
+              <div class="actions-row">
+                <button type="button" class="btn-primary" id="replay-btn">Play again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-foot" id="page-foot">
+      Interactive Holiday Card · 2026 → 2027
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ================= COPY =================
+      const COPY = {
+        docTitle: 'North Pole Security · Holiday Card 2026',
+          brand: 'Holiday Edition 2026',
+          soundOn: 'Sound on',
+          soundOff: 'Muted',
+          motionOn: 'Calm snow',
+          motionOff: 'Snowfall on',
+          recipientPrefix: 'Season\u2019s greetings, ',
+          introTitle: 'North Pole Security: Catch Every Critical',
+          introLead: 'Christmas is close and Santa needs your help! While getting ready for takeoff, <strong>CRITICAL</strong> vulnerabilities keep slipping into production, and he needs a helping hand to make sure Christmas happens on time. Catch as many critical vulnerabilities as you can to save Christmas.',
+          ruleCrit: '<strong>Click or tap CRITICAL tags</strong> (or press keys 1\u20136) to patch them before they vanish.',
+          ruleNoise: '<strong>Skip harmless noise</strong> like Low/Info alerts\u2014focus on critical risks.',
+          startBtn: 'Start 22-Second Challenge',
+          skipBtn: 'Skip straight to the holiday note',
+          hudTime: 'Time left',
+          hudCaught: 'Criticals caught',
+          hudMissed: 'Slipped into prod',
+          phase1: 'Calm December \u00b7 Catch every CRITICAL',
+          phase2: 'Update: The elves enabled AI code generation!',
+          phase3: 'Autonomous Reindeer Agents deployed to prod!',
+          gameHint: 'Tip: Click/tap or press keys 1\u20136 to patch popping reindeer & elves.',
+          finishEarly: 'Open card now',
+          popPatched: '\u2713 Patched!',
+          popNoise: 'Just noise!',
+          popMissed: 'Escaped!',
+          resCaught: 'Criticals caught',
+          resMissed: 'Still running wild',
+          revealTitle: 'You were close\u2014but even Santa is affected by AI.',
+          revealTitleSkip: 'Even Santa is affected by AI.',
+          revealProse: [
+            'The speed of new findings is unprecedented, with <strong>over 120,000 vulnerabilities published in 2026</strong>\u2014more than 2.5\u00d7 the year before. Trying to manually catch every single one simply stops scaling.',
+            'In 2027, the key will be <strong>operating at machine speed</strong>: cutting through the noise to focus on the few risks that truly matter, and automating response so teams stay ahead of attackers\u2014calmly and sustainably, not through alert fatigue.',
+            'Thank you for the conversations and perspective this year. Wishing you, your team, and your family a restful Christmas\u2014and a 2027 where you never have to chase every reindeer alone.'
+          ],
+          signatureSub: 'Merry Christmas & a strong start to 2027',
+          replayBtn: 'Try again',
+          playFromSkipBtn: 'Play the 22s challenge',
+          foot: 'Interactive Holiday Card \u00b7 2026 \u2192 2027',
+          spots: ['Chimney', 'Gift Stack', 'Pine Grove', 'Sleigh', 'Workshop', 'Snowbank'],
+          critTags: [
+            'CRITICAL \u00b7 Exposed Key',
+            'CRITICAL \u00b7 Public Bucket',
+            'CRITICAL \u00b7 Rogue AI Agent',
+            'CRITICAL \u00b7 Admin Token',
+            'CRITICAL \u00b7 Zero-Day CVE',
+            'CRITICAL \u00b7 Shadow Model',
+            'CRITICAL \u00b7 Root Access',
+            'CRITICAL \u00b7 Open MCP Tool',
+            'CRITICAL \u00b7 Prod Secret'
+          ],
+          noiseTags: [
+            'LOW \u00b7 Docs Typo',
+            'INFO \u00b7 Cocoa Empty',
+            'LOW \u00b7 Old Cookie',
+            'INFO \u00b7 Wish List'
+          ],
+          winkFirst: function (caught) {
+            return caught >= 14
+              ? 'Impressive reflexes\u2014and the AI agents still outshipped human hands.'
+              : 'Solid effort\u2014once the autonomous agents kicked in, no human could keep up.';
+          },
+          winkRepeat: function (attempt) {
+            return 'Attempt #' + attempt + ' \u2014 still impossible, right? That\u2019s second-order math.';
+          },
+          announceStart: 'Game started. 22 seconds to catch critical vulnerabilities.',
+          announceEnd: function (c, m) {
+            return 'Time is up. You caught ' + c + ' critical vulnerabilities, and ' + m + ' slipped into production. Your holiday card is open.';
+          }
+      };
+
+      // ================= SAFE URL PARAMS =================
+      const params = new URLSearchParams(window.location.search);
+
+      // Sanitize optional ?to= parameter strictly (letters, spaces, hyphen, period only)
+      const rawTo = (params.get('to') || '').trim();
+      const safeTo = rawTo.replace(/[^\p{L}\s.\-']/gu, '').slice(0, 32).trim();
+
+      // ================= STATE =================
+      const GAME_DURATION_MS = 22000;
+      let soundEnabled = true;
+      let reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let audioCtx = null;
+      let activeScreen = 'intro';
+      let isPlaying = false;
+      let didPlayThisSession = false;
+      let attemptCount = 0;
+
+      let gameStartTs = 0;
+      let caughtCount = 0;
+      let missedCount = 0;
+      let currentPhase = 1;
+      let rafId = null;
+      let spawnTimer = null;
+      let skyTimer = null;
+      let swarmTimer = null;
+      const slots = [];
+
+      // ================= DOM REFS =================
+      const el = {
+        live: document.getElementById('live-status'),
+        brand: document.getElementById('brand-label'),
+        soundToggle: document.getElementById('sound-toggle'),
+        soundLabel: document.getElementById('sound-label'),
+        motionToggle: document.getElementById('motion-toggle'),
+        motionLabel: document.getElementById('motion-label'),
+        screenIntro: document.getElementById('screen-intro'),
+        screenGame: document.getElementById('screen-game'),
+        screenReveal: document.getElementById('screen-reveal'),
+        introRecipient: document.getElementById('intro-recipient'),
+        introHeading: document.getElementById('intro-heading'),
+        introLead: document.getElementById('intro-lead'),
+        ruleCrit: document.getElementById('rule-crit'),
+        ruleNoise: document.getElementById('rule-noise'),
+        startBtn: document.getElementById('start-btn'),
+        startBtnLabel: document.getElementById('start-btn-label'),
+        skipBtn: document.getElementById('skip-btn'),
+        hudTimeLabel: document.getElementById('hud-time-label'),
+        hudCaughtLabel: document.getElementById('hud-caught-label'),
+        hudMissedLabel: document.getElementById('hud-missed-label'),
+        hudTime: document.getElementById('hud-time'),
+        hudCaught: document.getElementById('hud-caught'),
+        hudMissed: document.getElementById('hud-missed'),
+        phaseBar: document.getElementById('phase-bar'),
+        phaseText: document.getElementById('phase-text'),
+        phaseMeterFill: document.getElementById('phase-meter-fill'),
+        skyEntities: document.getElementById('sky-entities'),
+        skyLane: document.getElementById('sky-lane'),
+        grid: document.getElementById('workshop-grid'),
+        gameHint: document.getElementById('game-hint'),
+        finishEarlyBtn: document.getElementById('finish-early-btn'),
+        revealRecipient: document.getElementById('reveal-recipient'),
+        scoreSummary: document.getElementById('score-summary'),
+        resCaughtLabel: document.getElementById('res-caught-label'),
+        resMissedLabel: document.getElementById('res-missed-label'),
+        resCaught: document.getElementById('res-caught'),
+        resMissed: document.getElementById('res-missed'),
+        resWink: document.getElementById('res-wink'),
+        revealHeading: document.getElementById('reveal-heading'),
+        revealProse: document.getElementById('reveal-prose'),
+        signatureSub: document.getElementById('signature-sub'),
+        replayBtn: document.getElementById('replay-btn'),
+        pageFoot: document.getElementById('page-foot')
+      };
+
+      // ================= CHARACTER SVGS =================
+      function svgReindeer(isCritical, isAgent) {
+        const noseColor = isCritical ? '#e04d49' : '#4a3121';
+        const scarfMain = isAgent ? '#e4b452' : '#c63b38';
+        const scarfStripe = isAgent ? '#182730' : '#faf6ed';
+        return (
+          '<svg class="entity-svg" viewBox="0 0 96 90" fill="none" aria-hidden="true">' +
+            '<path d="M31 24L20 7M31 24L34 11M25 14L15 15M65 24L76 7M65 24L62 11M71 14L81 15" stroke="#7c4d2b" stroke-width="3.6" stroke-linecap="round"/>' +
+            '<ellipse cx="26" cy="34" rx="8.5" ry="5" transform="rotate(-22 26 34)" fill="#a66b3c"/>' +
+            '<ellipse cx="70" cy="34" rx="8.5" ry="5" transform="rotate(22 70 34)" fill="#a66b3c"/>' +
+            '<ellipse cx="48" cy="48" rx="22" ry="22" fill="#a66b3c"/>' +
+            '<ellipse cx="48" cy="56" rx="15" ry="11" fill="#e2be96"/>' +
+            (isAgent
+              ? '<rect x="30" y="38" width="36" height="9" rx="4.5" fill="#182730"/><rect x="33" y="40" width="12" height="5" rx="2.5" fill="#7ee0b4"/><rect x="51" y="40" width="12" height="5" rx="2.5" fill="#7ee0b4"/>'
+              : '<circle cx="39" cy="43" r="3" fill="#182730"/><circle cx="57" cy="43" r="3" fill="#182730"/><circle cx="40" cy="42" r="1" fill="#ffffff"/><circle cx="58" cy="42" r="1" fill="#ffffff"/>') +
+            '<circle cx="48" cy="52" r="6" fill="' + noseColor + '"/>' +
+            (isCritical ? '<circle cx="46" cy="50" r="1.8" fill="#ffbbb8"/>' : '') +
+            '<path d="M43 61Q48 65 53 61" stroke="#4a3121" stroke-width="2" stroke-linecap="round"/>' +
+            '<rect x="27" y="68" width="42" height="12" rx="6" fill="' + scarfMain + '"/>' +
+            '<rect x="35" y="68" width="5" height="12" fill="' + scarfStripe + '"/>' +
+            '<rect x="54" y="68" width="5" height="12" fill="' + scarfStripe + '"/>' +
+            '<rect x="56" y="76" width="9" height="12" rx="3" fill="' + scarfMain + '"/>' +
+          '</svg>'
+        );
+      }
+
+      function svgElf(isCritical, isAgent) {
+        const hatColor = isAgent ? '#c63b38' : '#235849';
+        const cuffColor = isAgent ? '#e4b452' : '#c63b38';
+        return (
+          '<svg class="entity-svg" viewBox="0 0 96 90" fill="none" aria-hidden="true">' +
+            '<polygon points="48,5 22,36 74,36" fill="' + hatColor + '"/>' +
+            '<circle cx="48" cy="7" r="5.5" fill="#faf6ed"/>' +
+            '<rect x="20" y="31" width="56" height="10" rx="5" fill="' + cuffColor + '"/>' +
+            '<polygon points="24,49 12,43 25,58" fill="#f3caa4"/>' +
+            '<polygon points="72,49 84,43 71,58" fill="#f3caa4"/>' +
+            '<circle cx="48" cy="53" r="19" fill="#f3caa4"/>' +
+            '<circle cx="35" cy="56" r="3.2" fill="#e69c92" opacity="0.55"/>' +
+            '<circle cx="61" cy="56" r="3.2" fill="#e69c92" opacity="0.55"/>' +
+            (isAgent
+              ? '<rect x="31" y="45" width="34" height="9" rx="4" fill="#182730"/><line x1="35" y1="49.5" x2="45" y2="49.5" stroke="#f0c869" stroke-width="2.5" stroke-linecap="round"/><line x1="51" y1="49.5" x2="61" y2="49.5" stroke="#f0c869" stroke-width="2.5" stroke-linecap="round"/>'
+              : '<circle cx="40" cy="50" r="2.8" fill="#182730"/><circle cx="56" cy="50" r="2.8" fill="#182730"/>') +
+            '<path d="M42 60Q48 65 54 60" stroke="#182730" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<rect x="27" y="70" width="42" height="18" rx="7" fill="' + hatColor + '"/>' +
+            (isCritical
+              ? '<rect x="36" y="74" width="24" height="13" rx="2.5" fill="#dbe6ec"/><rect x="41" y="78" width="14" height="5" rx="1" fill="#e04d49"/>'
+              : '<rect x="39" y="74" width="18" height="13" rx="2.5" fill="#e4b452"/><line x1="48" y1="74" x2="48" y2="87" stroke="#c63b38" stroke-width="2.5"/>') +
+          '</svg>'
+        );
+      }
+
+      function svgFlyingReindeer() {
+        return (
+          '<svg width="56" height="44" viewBox="0 0 64 50" fill="none" aria-hidden="true">' +
+            '<path d="M44 14L50 4M44 14L41 6M48 16L56 10" stroke="#7c4d2b" stroke-width="2.5" stroke-linecap="round"/>' +
+            '<ellipse cx="28" cy="30" rx="16" ry="9" fill="#a66b3c"/>' +
+            '<circle cx="45" cy="22" r="9" fill="#a66b3c"/>' +
+            '<circle cx="54" cy="22" r="4" fill="#e04d49"/>' +
+            '<circle cx="46" cy="19" r="1.8" fill="#182730"/>' +
+            '<path d="M18 36L12 45M24 37L21 46M36 36L42 45M40 34L48 42" stroke="#7c4d2b" stroke-width="3" stroke-linecap="round"/>' +
+            '<rect x="34" y="25" width="12" height="5" rx="2.5" fill="#235849"/>' +
+          '</svg>'
+        );
+      }
+
+      // ================= GENTLE WEB AUDIO CHIMES =================
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, gainLevel) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainLevel || 0.08, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+
+      function soundCatch() {
+        playTone(659.25, 0.12, 'triangle', 0.08);
+        setTimeout(function () { playTone(880, 0.16, 'triangle', 0.07); }, 55);
+      }
+
+      function soundNoise() {
+        playTone(260, 0.14, 'sine', 0.06);
+      }
+
+      function soundPhaseUp() {
+        playTone(523.25, 0.12, 'triangle', 0.07);
+        setTimeout(function () { playTone(659.25, 0.12, 'triangle', 0.07); }, 90);
+        setTimeout(function () { playTone(783.99, 0.22, 'triangle', 0.08); }, 180);
+      }
+
+      function soundHolidayResolve() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach(function (n, idx) {
+          setTimeout(function () { playTone(n, 0.36, 'sine', 0.06); }, idx * 95);
+        });
+      }
+
+      // ================= BUILD 6 WORKSHOP SLOTS =================
+      function initSlots() {
+        el.grid.innerHTML = '';
+        slots.length = 0;
+
+        for (let i = 0; i < 6; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slot-btn';
+          btn.dataset.slot = String(i);
+
+          btn.innerHTML =
+            '<span class="slot-key" aria-hidden="true">' + (i + 1) + '</span>' +
+            '<div class="slot-entity">' +
+              '<span class="entity-badge"></span>' +
+              '<div class="entity-art"></div>' +
+            '</div>' +
+            '<svg class="slot-snowbank" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true">' +
+              '<path d="M0 16C48 4 98 22 152 12C194 4 222 14 240 10V40H0V16Z" fill="#eef4f6"/>' +
+              '<path d="M0 24C60 16 124 28 188 20C214 17 228 20 240 19V40H0V24Z" fill="#dce7ec"/>' +
+            '</svg>' +
+            '<span class="slot-spot-name"></span>';
+
+          const slotObj = {
+            index: i,
+            btn: btn,
+            badgeEl: btn.querySelector('.entity-badge'),
+            artEl: btn.querySelector('.entity-art'),
+            spotNameEl: btn.querySelector('.slot-spot-name'),
+            active: false,
+            isCritical: false,
+            tagText: '',
+            hideTimer: null
+          };
+
+          btn.addEventListener('click', function () {
+            handleSlotHit(slotObj);
+          });
+
+          slots.push(slotObj);
+          el.grid.appendChild(btn);
+        }
+      }
+
+      // ================= UI TEXT SYNC =================
+      function applyCopy() {
+        const t = COPY;
+        document.title = t.docTitle;
+
+        el.brand.textContent = t.brand;
+        el.soundLabel.textContent = soundEnabled ? t.soundOn : t.soundOff;
+        el.soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+        el.motionLabel.textContent = reducedMotion ? t.motionOff : t.motionOn;
+        el.motionToggle.setAttribute('aria-pressed', String(reducedMotion));
+
+        if (safeTo) {
+          el.introRecipient.hidden = false;
+          el.introRecipient.textContent = t.recipientPrefix + safeTo;
+          el.revealRecipient.hidden = false;
+          el.revealRecipient.textContent = t.recipientPrefix + safeTo;
+        } else {
+          el.introRecipient.hidden = true;
+          el.revealRecipient.hidden = true;
+        }
+
+        el.introHeading.textContent = t.introTitle;
+        el.introLead.innerHTML = t.introLead;
+        el.ruleCrit.innerHTML = t.ruleCrit;
+        el.ruleNoise.innerHTML = t.ruleNoise;
+        el.startBtnLabel.textContent = t.startBtn;
+        el.skipBtn.textContent = t.skipBtn;
+
+        el.hudTimeLabel.textContent = t.hudTime;
+        el.hudCaughtLabel.textContent = t.hudCaught;
+        el.hudMissedLabel.textContent = t.hudMissed;
+        el.gameHint.textContent = t.gameHint;
+        el.finishEarlyBtn.textContent = t.finishEarly;
+
+        if (currentPhase === 1) el.phaseText.textContent = t.phase1;
+        else if (currentPhase === 2) el.phaseText.textContent = t.phase2;
+        else el.phaseText.textContent = t.phase3;
+
+        slots.forEach(function (s, idx) {
+          s.spotNameEl.textContent = t.spots[idx];
+          updateSlotAria(s);
+        });
+
+        el.resCaughtLabel.textContent = t.resCaught;
+        el.resMissedLabel.textContent = t.resMissed;
+        el.revealHeading.textContent = didPlayThisSession ? t.revealTitle : t.revealTitleSkip;
+        el.revealProse.innerHTML = t.revealProse.map(function (p) {
+          return '<p>' + p + '</p>';
+        }).join('');
+        el.signatureSub.textContent = t.signatureSub;
+        el.replayBtn.textContent = didPlayThisSession ? t.replayBtn : t.playFromSkipBtn;
+        el.pageFoot.textContent = t.foot;
+
+        if (didPlayThisSession) {
+          el.resWink.textContent = attemptCount > 1
+            ? t.winkRepeat(attemptCount)
+            : t.winkFirst(caughtCount);
+        }
+      }
+
+      function updateSlotAria(slotObj) {
+        const spot = COPY.spots[slotObj.index];
+        if (slotObj.active) {
+          slotObj.btn.setAttribute('aria-label', spot + ': ' + slotObj.tagText);
+        } else {
+          slotObj.btn.setAttribute('aria-label', spot);
+        }
+      }
+
+      // ================= SCREEN SWITCHING =================
+      function showScreen(name) {
+        activeScreen = name;
+        const map = {
+          intro: el.screenIntro,
+          game: el.screenGame,
+          reveal: el.screenReveal
+        };
+        Object.keys(map).forEach(function (k) {
+          const isTarget = k === name;
+          map[k].classList.toggle('is-active', isTarget);
+          map[k].classList.remove('is-entering');
+          if (isTarget) {
+            void map[k].offsetWidth;
+            map[k].classList.add('is-entering');
+          }
+        });
+
+        if (name === 'reveal') {
+          el.revealHeading.setAttribute('tabindex', '-1');
+          el.revealHeading.focus({ preventScroll: true });
+        }
+      }
+
+      // ================= POPUP & COUNTER HELPERS =================
+      function addFloatPop(container, text, kind) {
+        const pop = document.createElement('span');
+        pop.className = 'float-pop float-pop--' + kind;
+        pop.textContent = text;
+        container.appendChild(pop);
+        setTimeout(function () {
+          if (pop.parentNode) pop.parentNode.removeChild(pop);
+        }, 700);
+      }
+
+      let bumpTimer = null;
+      function incrementMissed(amount) {
+        missedCount += amount;
+        el.hudMissed.textContent = String(missedCount);
+        el.hudMissed.classList.add('bump');
+        if (bumpTimer) clearTimeout(bumpTimer);
+        bumpTimer = setTimeout(function () {
+          el.hudMissed.classList.remove('bump');
+        }, 160);
+      }
+
+      function clearSlot(slotObj) {
+        if (slotObj.hideTimer) {
+          clearTimeout(slotObj.hideTimer);
+          slotObj.hideTimer = null;
+        }
+        slotObj.active = false;
+        slotObj.isCritical = false;
+        slotObj.tagText = '';
+        slotObj.btn.classList.remove('is-up', 'has-critical');
+        updateSlotAria(slotObj);
+      }
+
+      function handleSlotHit(slotObj) {
+        if (!isPlaying || !slotObj.active) return;
+        const wasCritical = slotObj.isCritical;
+        clearSlot(slotObj);
+
+        if (wasCritical) {
+          caughtCount += 1;
+          el.hudCaught.textContent = String(caughtCount);
+          addFloatPop(slotObj.btn, COPY.popPatched, 'good');
+          soundCatch();
+        } else {
+          addFloatPop(slotObj.btn, COPY.popNoise, 'noise');
+          soundNoise();
+        }
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // ================= SPAWNING ENGINE =================
+      function spawnInSlot() {
+        if (!isPlaying) return;
+        const freeSlots = slots.filter(function (s) { return !s.active; });
+        if (freeSlots.length === 0) return;
+
+        // Limit simultaneous entities in Act 1 & Act 2 so escalation feels super clear
+        const activeCount = slots.length - freeSlots.length;
+        const maxActive = currentPhase === 1 ? 2 : currentPhase === 2 ? 4 : 6;
+        if (activeCount >= maxActive) return;
+
+        const chosen = pickRandom(freeSlots);
+        const critChance = currentPhase === 1 ? 0.78 : currentPhase === 2 ? 0.86 : 0.96;
+        const isCritical = Math.random() < critChance;
+        const isReindeer = Math.random() < 0.5;
+        const isAgent = currentPhase >= 2 && isCritical && Math.random() < (currentPhase === 3 ? 0.72 : 0.45);
+        const tag = isCritical ? pickRandom(COPY.critTags) : pickRandom(COPY.noiseTags);
+
+        chosen.active = true;
+        chosen.isCritical = isCritical;
+        chosen.tagText = tag;
+        chosen.badgeEl.textContent = tag;
+        chosen.badgeEl.className = 'entity-badge ' + (isCritical ? 'entity-badge--crit' : 'entity-badge--noise');
+        chosen.artEl.innerHTML = isReindeer
+          ? svgReindeer(isCritical, isAgent)
+          : svgElf(isCritical, isAgent);
+        chosen.btn.classList.add('is-up');
+        chosen.btn.classList.toggle('has-critical', isCritical);
+        updateSlotAria(chosen);
+
+        const lifetime = currentPhase === 1 ? 2350 : currentPhase === 2 ? 1700 : 1200;
+        chosen.hideTimer = setTimeout(function () {
+          if (!chosen.active || !isPlaying) return;
+          const escapedCritical = chosen.isCritical;
+          clearSlot(chosen);
+          if (escapedCritical) {
+            incrementMissed(1);
+            addFloatPop(chosen.btn, COPY.popMissed, 'miss');
+          }
+        }, lifetime);
+      }
+
+      function scheduleNextSlotSpawn() {
+        if (!isPlaying) return;
+        const delay = currentPhase === 1
+          ? 760 + Math.random() * 240
+          : currentPhase === 2
+            ? 380 + Math.random() * 170
+            : 160 + Math.random() * 100;
+
+        spawnTimer = setTimeout(function () {
+          spawnInSlot();
+          if (currentPhase === 3) {
+            spawnInSlot(); // Double-pop during autonomous rush
+          }
+          scheduleNextSlotSpawn();
+        }, delay);
+      }
+
+      function spawnFlyingReindeer() {
+        if (!isPlaying || currentPhase < 2) return;
+        const tag = pickRandom(COPY.critTags);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flying-reindeer';
+        btn.setAttribute('aria-label', tag);
+        const topOffset = 10 + Math.floor(Math.random() * 44);
+        btn.style.top = topOffset + 'px';
+        btn.innerHTML =
+          svgFlyingReindeer() +
+          '<span class="entity-badge entity-badge--crit" style="margin:0">' + tag + '</span>';
+
+        el.skyEntities.appendChild(btn);
+
+        const duration = currentPhase === 2 ? 4300 : 2600;
+        const laneWidth = el.skyLane.clientWidth || 720;
+        const startX = -190;
+        const endX = laneWidth + 60;
+        const startTime = performance.now();
+        let caught = false;
+
+        btn.addEventListener('click', function () {
+          if (!isPlaying || caught) return;
+          caught = true;
+          caughtCount += 1;
+          el.hudCaught.textContent = String(caughtCount);
+          soundCatch();
+          addFloatPop(el.skyLane, COPY.popPatched, 'good');
+          if (btn.parentNode) btn.parentNode.removeChild(btn);
+        });
+
+        function step(now) {
+          if (caught || !isPlaying) {
+            if (btn.parentNode) btn.parentNode.removeChild(btn);
+            return;
+          }
+          const progress = (now - startTime) / duration;
+          if (progress >= 1) {
+            if (btn.parentNode) btn.parentNode.removeChild(btn);
+            incrementMissed(1);
+            return;
+          }
+          const x = startX + (endX - startX) * progress;
+          const bob = reducedMotion ? 0 : Math.sin(progress * Math.PI * 6) * 5;
+          btn.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + bob.toFixed(1) + 'px,0)';
+          requestAnimationFrame(step);
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      function scheduleSkySpawns() {
+        if (!isPlaying) return;
+        const delay = currentPhase === 1 ? 1600 : currentPhase === 2 ? 2200 : 880;
+        skyTimer = setTimeout(function () {
+          if (currentPhase >= 2) {
+            spawnFlyingReindeer();
+          }
+          scheduleSkySpawns();
+        }, delay);
+      }
+
+      // Phase 3 distant autonomous-agent deploy streaks across the night sky
+      function scheduleSwarmWave() {
+        if (!isPlaying) return;
+        swarmTimer = setTimeout(function () {
+          if (currentPhase === 3 && isPlaying) {
+            const burst = 2 + Math.floor(Math.random() * 3);
+            incrementMissed(burst);
+            if (!reducedMotion) {
+              for (let i = 0; i < burst; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'sky-swarm-star';
+                dot.style.top = (10 + Math.random() * 76) + 'px';
+                dot.style.animationDelay = (i * 110) + 'ms';
+                el.skyLane.appendChild(dot);
+                setTimeout(function () {
+                  if (dot.parentNode) dot.parentNode.removeChild(dot);
+                }, 2400);
+              }
+            }
+          }
+          scheduleSwarmWave();
+        }, 520);
+      }
+
+      // ================= GAME LIFECYCLE =================
+      function updatePhase(elapsedMs) {
+        let nextPhase = 1;
+        if (elapsedMs >= 14000) nextPhase = 3;
+        else if (elapsedMs >= 7000) nextPhase = 2;
+
+        if (nextPhase !== currentPhase) {
+          currentPhase = nextPhase;
+          el.phaseBar.classList.remove('phase-2', 'phase-3');
+          if (currentPhase === 2) {
+            el.phaseBar.classList.add('phase-2');
+            el.phaseText.textContent = COPY.phase2;
+            el.live.textContent = COPY.phase2;
+            soundPhaseUp();
+            spawnFlyingReindeer();
+          } else if (currentPhase === 3) {
+            el.phaseBar.classList.add('phase-3');
+            el.phaseText.textContent = COPY.phase3;
+            el.live.textContent = COPY.phase3;
+            soundPhaseUp();
+            spawnFlyingReindeer();
+          }
+        }
+      }
+
+      function tickGame(now) {
+        if (!isPlaying) return;
+        const elapsed = now - gameStartTs;
+        const remaining = Math.max(0, GAME_DURATION_MS - elapsed);
+
+        el.hudTime.textContent = (remaining / 1000).toFixed(1) + 's';
+        el.phaseMeterFill.style.transform = 'scaleX(' + (remaining / GAME_DURATION_MS).toFixed(4) + ')';
+        updatePhase(elapsed);
+
+        if (remaining <= 0) {
+          endGame(false);
+          return;
+        }
+        rafId = requestAnimationFrame(tickGame);
+      }
+
+      function stopAllTimers() {
+        if (rafId) cancelAnimationFrame(rafId);
+        if (spawnTimer) clearTimeout(spawnTimer);
+        if (skyTimer) clearTimeout(skyTimer);
+        if (swarmTimer) clearTimeout(swarmTimer);
+        rafId = null;
+        spawnTimer = null;
+        skyTimer = null;
+        swarmTimer = null;
+        slots.forEach(clearSlot);
+        el.skyEntities.innerHTML = '';
+      }
+
+      function startGame() {
+        stopAllTimers();
+        ensureAudio();
+        isPlaying = true;
+        didPlayThisSession = true;
+        attemptCount += 1;
+        caughtCount = 0;
+        missedCount = 0;
+        currentPhase = 1;
+
+        el.hudCaught.textContent = '0';
+        el.hudMissed.textContent = '0';
+        el.hudTime.textContent = '22.0s';
+        el.phaseBar.classList.remove('phase-2', 'phase-3');
+        el.phaseText.textContent = COPY.phase1;
+        el.phaseMeterFill.style.transform = 'scaleX(1)';
+
+        showScreen('game');
+        el.live.textContent = COPY.announceStart;
+
+        gameStartTs = performance.now();
+        spawnInSlot();
+        scheduleNextSlotSpawn();
+        scheduleSkySpawns();
+        scheduleSwarmWave();
+        rafId = requestAnimationFrame(tickGame);
+      }
+
+      function endGame(skippedEarly) {
+        isPlaying = false;
+        stopAllTimers();
+
+        if (!skippedEarly) {
+          // Guarantee the missed count reflects the real overwhelming swarm
+          if (missedCount < 18) missedCount = 24 + Math.floor(Math.random() * 14);
+          el.scoreSummary.hidden = false;
+          el.resCaught.textContent = String(caughtCount);
+          el.resMissed.textContent = missedCount + '+';
+          el.resWink.textContent = attemptCount > 1
+            ? COPY.winkRepeat(attemptCount)
+            : COPY.winkFirst(caughtCount);
+          el.live.textContent = COPY.announceEnd(caughtCount, missedCount);
+          soundHolidayResolve();
+        } else {
+          if (caughtCount > 0 || missedCount > 0) {
+            el.scoreSummary.hidden = false;
+            el.resCaught.textContent = String(caughtCount);
+            el.resMissed.textContent = String(missedCount);
+            el.resWink.textContent = COPY.winkFirst(caughtCount);
+          } else {
+            el.scoreSummary.hidden = true;
+          }
+        }
+
+        applyCopy();
+        showScreen('reveal');
+      }
+
+      // ================= KEYBOARD SUPPORT (1–6) =================
+      document.addEventListener('keydown', function (e) {
+        if (!isPlaying) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const num = Number(e.key);
+        if (num >= 1 && num <= 6) {
+          e.preventDefault();
+          handleSlotHit(slots[num - 1]);
+        }
+      });
+
+      // ================= EVENT BINDINGS =================
+      el.soundToggle.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        applyCopy();
+      });
+
+      el.motionToggle.addEventListener('click', function () {
+        reducedMotion = !reducedMotion;
+        document.body.classList.toggle('reduced-motion', reducedMotion);
+        applyCopy();
+      });
+
+      el.startBtn.addEventListener('click', startGame);
+      el.skipBtn.addEventListener('click', function () {
+        didPlayThisSession = false;
+        el.scoreSummary.hidden = true;
+        applyCopy();
+        showScreen('reveal');
+      });
+      el.finishEarlyBtn.addEventListener('click', function () {
+        endGame(true);
+      });
+      el.replayBtn.addEventListener('click', startGame);
+
+      // ================= GENTLE SNOWFALL CANVAS =================
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let flakes = [];
+
+      function resizeSnow() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.min(72, Math.max(28, Math.floor(window.innerWidth / 22)));
+        flakes = [];
+        for (let i = 0; i < count; i++) {
+          flakes.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 1.1 + Math.random() * 2.2,
+            vy: 0.35 + Math.random() * 0.7,
+            vx: -0.25 + Math.random() * 0.5,
+            o: 0.22 + Math.random() * 0.45
+          });
+        }
+      }
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        if (!reducedMotion) {
+          const speedBoost = isPlaying && currentPhase === 3 ? 2.2 : 1;
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.y += f.vy * speedBoost;
+            f.x += f.vx * speedBoost;
+            if (f.y > window.innerHeight + 6) {
+              f.y = -6;
+              f.x = Math.random() * window.innerWidth;
+            }
+            if (f.x > window.innerWidth + 6) f.x = -6;
+            if (f.x < -6) f.x = window.innerWidth + 6;
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(242, 246, 248,' + f.o.toFixed(2) + ')';
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(drawSnow);
+      }
+
+      window.addEventListener('resize', resizeSnow);
+      document.body.classList.toggle('reduced-motion', reducedMotion);
+
+      // ================= BOOT =================
+      initSlots();
+      applyCopy();
+      resizeSnow();
+      drawSnow();
+    })();
+  </script>
+</body>
+</html>
